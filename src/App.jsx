@@ -26,7 +26,7 @@ export default function App() {
   const [currentPlatform, setCurrentPlatform] = useState("workindia");
 
   const { models, isLoading: modelsLoading, refreshModels } = useModels(apiKey);
-  const { result, loading, error, generate } = useGenerate();
+  const { result, loading, error, generate, reset } = useGenerate();
   const { toasts, addToast, removeToast } = useToast();
 
   useEffect(() => {
@@ -70,15 +70,18 @@ export default function App() {
 
       setCurrentPlatform(formData.platform || "workindia");
 
-      try {
-        await generate({ apiKey, model: selectedModel, formData });
-        addToast("Job post generated successfully! 🚀", "success");
-      } catch (err) {
-        addToast(err.message || "Generation failed. Please try again.", "error");
+      const genResult = await generate({ apiKey, model: selectedModel, formData });
+
+      if (genResult) {
+        addToast("✅ Job post generated successfully!", "success");
       }
     },
     [apiKey, selectedModel, generate, addToast]
   );
+
+  const handleRetry = useCallback(() => {
+    reset();
+  }, [reset]);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -86,7 +89,6 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="grid gap-6 lg:grid-cols-5">
-          {/* Left Column - Input */}
           <div className="lg:col-span-3">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-6">
               <div className="mb-5 flex items-center justify-between">
@@ -109,7 +111,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right Column - Output */}
           <div className="lg:col-span-2">
             {loading ? (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-6">
@@ -125,13 +126,22 @@ export default function App() {
               />
             ) : error ? (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-6">
-                <OutputPanel
-                  result={null}
-                  platform={currentPlatform}
-                  loading={false}
-                  error={error}
-                  onRetry={() => window.location.reload()}
-                />
+                <div className="text-center">
+                  <svg className="mx-auto mb-3 h-10 w-10 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                  </svg>
+                  <p className="mb-1 text-sm font-medium text-red-400">Generation Failed</p>
+                  <p className="mb-1 max-w-xs text-xs text-red-400/80">{error}</p>
+                  <p className="mb-4 text-[10px] text-[var(--text-muted)]">
+                    Check browser console (F12) for details.
+                  </p>
+                  <button
+                    onClick={handleRetry}
+                    className="rounded-lg border border-[var(--border)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-orange)] hover:text-[var(--accent-orange)]"
+                  >
+                    Dismiss
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-6">
@@ -141,7 +151,6 @@ export default function App() {
           </div>
         </div>
 
-        {/* Pro Tips */}
         <div className="mt-6">
           <ProTips />
         </div>

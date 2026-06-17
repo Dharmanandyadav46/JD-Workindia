@@ -26,6 +26,10 @@ export async function generateJobPost({ apiKey, model, prompt }) {
   const siteUrl = import.meta.env.VITE_SITE_URL || "http://localhost:5173";
   const siteName = import.meta.env.VITE_SITE_NAME || "JobPost AI";
 
+  console.log("🔑 API Key length:", apiKey?.length);
+  console.log("🤖 Model:", model);
+  console.log("📝 Prompt length:", prompt.length);
+
   const response = await fetch(
     "https://openrouter.ai/api/v1/chat/completions",
     {
@@ -53,15 +57,27 @@ export async function generateJobPost({ apiKey, model, prompt }) {
   );
 
   if (!response.ok) {
-    const errBody = await response.text();
-    let msg = `API error ${response.status}`;
+    let errorMsg = `API error ${response.status}`;
     try {
+      const errBody = await response.text();
+      console.error("🔴 API error body:", errBody);
       const parsed = JSON.parse(errBody);
-      msg = parsed.error?.message || parsed.message || msg;
-    } catch {}
-    throw new Error(msg);
+      errorMsg = parsed.error?.message || parsed.error?.metadata?.reason || parsed.message || errorMsg;
+      if (response.status === 402) {
+        errorMsg = "Insufficient OpenRouter credits. Please add funds to your account.";
+      } else if (response.status === 401) {
+        errorMsg = "Invalid API key. Please check your OpenRouter API key in Settings.";
+      } else if (response.status === 429) {
+        errorMsg = "Rate limited. Please wait a moment and try again.";
+      }
+    } catch {
+      errorMsg = `API error ${response.status}. Check your API key and credits.`;
+    }
+    throw new Error(errorMsg);
   }
 
   const data = await response.json();
-  return data.choices?.[0]?.message?.content || "";
+  const content = data.choices?.[0]?.message?.content || "";
+  console.log("📥 Response received, length:", content.length);
+  return content;
 }
