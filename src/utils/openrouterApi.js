@@ -42,12 +42,12 @@ export async function generateJobPost({ apiKey, model, prompt }) {
           {
             role: "system",
             content:
-              "You are an expert BPO job post SEO writer for Indian job platforms WorkIndia and Apna. Write in Indian English, mixing Hindi words naturally when appropriate. Output clean, structured text with no markdown formatting. Use clear section headers.",
+              "You are an expert BPO recruitment AI for Indian job platforms. Your goal is to MAXIMIZE APPLICATIONS. Analyze job descriptions deeply and generate comprehensive, platform-optimized job posts. Output ONLY valid JSON with no markdown formatting or code blocks around it.",
           },
           { role: "user", content: prompt },
         ],
         temperature: 0.7,
-        max_tokens: 3000,
+        max_tokens: 8000,
       }),
     }
   );

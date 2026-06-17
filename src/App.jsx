@@ -26,7 +26,7 @@ export default function App() {
   const [currentPlatform, setCurrentPlatform] = useState("workindia");
 
   const { models, isLoading: modelsLoading, refreshModels } = useModels(apiKey);
-  const { result, loading, error, generate, reset } = useGenerate();
+  const { result, loading, error, generate } = useGenerate();
   const { toasts, addToast, removeToast } = useToast();
 
   useEffect(() => {
@@ -63,8 +63,8 @@ export default function App() {
         addToast("Please select an AI model", "warning");
         return;
       }
-      if (!formData.jobTitle || !formData.companyName || !formData.location) {
-        addToast("Please fill in Job Title, Company, and Location", "warning");
+      if (!formData.jdText || formData.jdText.length < 20) {
+        addToast("Please paste a complete job description (at least 20 characters)", "warning");
         return;
       }
 
@@ -72,7 +72,7 @@ export default function App() {
 
       try {
         await generate({ apiKey, model: selectedModel, formData });
-        addToast("Job post generated successfully!", "success");
+        addToast("Job post generated successfully! 🚀", "success");
       } catch (err) {
         addToast(err.message || "Generation failed. Please try again.", "error");
       }
@@ -86,12 +86,17 @@ export default function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         <div className="grid gap-6 lg:grid-cols-5">
-          {/* Left Column - Form */}
+          {/* Left Column - Input */}
           <div className="lg:col-span-3">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-card)] p-4 sm:p-6">
-              <h2 className="mb-5 text-sm font-semibold text-[var(--text-primary)]">
-                Job Details
-              </h2>
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Paste Job Description
+                </h2>
+                <span className="rounded-full bg-[var(--accent-orange)]/10 px-2.5 py-0.5 text-[10px] font-medium text-[var(--accent-orange)]">
+                  AI Does Everything
+                </span>
+              </div>
               <InputForm
                 models={models}
                 selectedModel={selectedModel}
@@ -125,7 +130,7 @@ export default function App() {
                   platform={currentPlatform}
                   loading={false}
                   error={error}
-                  onRetry={() => {}}
+                  onRetry={() => window.location.reload()}
                 />
               </div>
             ) : (
@@ -136,29 +141,22 @@ export default function App() {
           </div>
         </div>
 
-        {/* Pro Tips - Full Width */}
+        {/* Pro Tips */}
         <div className="mt-6">
           <ProTips />
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="border-t border-[var(--border)] py-6 text-center text-xs text-[var(--text-muted)]">
         <p>JobPost AI — BPO SEO Generator for WorkIndia &amp; Apna</p>
         <p className="mt-1">
           Powered by{" "}
-          <a
-            href="https://openrouter.ai"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[var(--accent-orange)] hover:underline"
-          >
+          <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer" className="text-[var(--accent-orange)] hover:underline">
             OpenRouter AI
           </a>
         </p>
       </footer>
 
-      {/* Settings Modal */}
       <SettingsModal
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -166,7 +164,6 @@ export default function App() {
         onSaveApiKey={handleSaveApiKey}
       />
 
-      {/* Toast */}
       <Toast toasts={toasts} onRemove={removeToast} />
     </div>
   );
